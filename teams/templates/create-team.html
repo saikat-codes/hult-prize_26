@@ -290,13 +290,7 @@ Team{% endblock title %} {% block css %}
             id="fname-{{ forloop.counter }}"
             name="fname-{{ forloop.counter }}"
             value="{{ team_member.first_name }}"
-            {%
-            if
-            team_member.email|length
-            !="0"
-            %}readonly{%
-            endif
-            %}
+            {% if team_member.email|length != 0 %}readonly{% endif %}
           />
         </div>
       </div>
@@ -311,13 +305,7 @@ Team{% endblock title %} {% block css %}
             id="lname-{{ forloop.counter }}"
             name="lname-{{ forloop.counter }}"
             value="{{ team_member.last_name }}"
-            {%
-            if
-            team_member.email|length
-            !="0"
-            %}readonly{%
-            endif
-            %}
+            {% if team_member.email|length != 0 %}readonly{% endif %}
           />
         </div>
       </div>
@@ -335,13 +323,7 @@ Team{% endblock title %} {% block css %}
             id="email-{{ forloop.counter }}"
             name="email-{{ forloop.counter }}"
             value="{{ team_member.email }}"
-            {%
-            if
-            team_member.email|length
-            !="0"
-            %}readonly{%
-            endif
-            %}
+            {% if team_member.email|length != 0 %}readonly{% endif %}
           />
         </div>
       </div>
@@ -356,13 +338,7 @@ Team{% endblock title %} {% block css %}
             id="phone-{{ forloop.counter }}"
             name="phone-{{ forloop.counter }}"
             value="{{ team_member.phone_no }}"
-            {%
-            if
-            team_member.email|length
-            !="0"
-            %}readonly{%
-            endif
-            %}
+            {% if team_member.email|length != 0 %}readonly{% endif %}
           />
         </div>
       </div>

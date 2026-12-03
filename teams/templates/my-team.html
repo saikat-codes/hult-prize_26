@@ -111,8 +111,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome
         {{ mt.team_leader }}
         <i class="fa-solid fa-crown"></i>
       </li>
-      {% endif %} {% for tm in mt.team_members %} {% if tm.first_name|length > 0
-      %}
+      {% endif %} {% for tm in mt.team_members %} {% if tm.first_name|length > 0 %}
       <li class="list-group-item">{{ tm.first_name }} {{ tm.last_name }}</li>
       {% endif %} {% endfor %}
     </ul>

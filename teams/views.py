@@ -26,14 +26,16 @@ def home(request):
     return render(request, 'home.html')
 
 def team(request):
-    if request.user.is_authenticated and Team.objects.filter(user=request.user).first().is_leader == False:
-        return redirect('/join-team')
     if request.user.is_authenticated:
+        team_obj = Team.objects.filter(user=request.user).first()
+        if team_obj and team_obj.is_leader == False:
+            return redirect('/join-team')
         return redirect('/create-team')
-    else:
-        return redirect('/')
+    return redirect('/')
 
 def createTeam(request):
+    if not request.user.is_authenticated:
+        return redirect('/')
     if request.method == "POST":
             # Registration closed
         if not is_registration_open():
@@ -44,7 +46,14 @@ def createTeam(request):
             if team_name == '':
                 messages.error(request, 'Team name is required')
                 return redirect('/create-team')
-            update_team_name = Team.objects.filter(user=request.user).first()
+            update_team_name, _ = Team.objects.get_or_create(
+                user=request.user,
+                defaults={
+                    'auth_token': str(uuid.uuid4()),
+                    'is_verified': True,
+                    'leader_phone_no': request.POST.get('phone-0', '')[:10],
+                },
+            )
             update_team_name.team_name = team_name
             update_team_name.save()
             fname1 = request.POST.get('fname-1')
@@ -83,10 +92,10 @@ def createTeam(request):
             if email1 != '':
                 token = str(uuid.uuid4())
                 subject = f'Invitation to Join Team {team_name} - Hult Prize'
-                message = f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the link to join - https://hult.edcnitd.co.in/leader-invitation/{token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
+                message = f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the link to join - {settings.SITE_URL}/leader-invitation/{token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
                 recipient_list = [email1]
 
-                context = {'link':f'https://hult.edcnitd.co.in/leader-invitation/{token}','request':f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the button to join','button_name':"Join",'subject':subject}
+                context = {'link':f'{settings.SITE_URL}/leader-invitation/{token}','request':f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the button to join','button_name':"Join",'subject':subject}
                 html_message = render_to_string('sendemail.html',context)
                 plain_message = strip_tags(html_message)
 
@@ -99,10 +108,10 @@ def createTeam(request):
             if email2 != '':
                 token = str(uuid.uuid4())
                 subject = f'Invitation to Join Team {team_name} - Hult Prize'
-                message = f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the link to join - https://hult.edcnitd.co.in/leader-invitation/{token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
+                message = f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the link to join - {settings.SITE_URL}/leader-invitation/{token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
                 recipient_list = [email2]
 
-                context = {'link':f'https://hult.edcnitd.co.in/leader-invitation/{token}','request':f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the button to join','button_name':"Join",'subject':subject}
+                context = {'link':f'{settings.SITE_URL}/leader-invitation/{token}','request':f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the button to join','button_name':"Join",'subject':subject}
                 html_message = render_to_string('sendemail.html',context)
                 plain_message = strip_tags(html_message)
 
@@ -115,10 +124,10 @@ def createTeam(request):
             if email3 != '':
                 token = str(uuid.uuid4())
                 subject = f'Invitation to Join Team {team_name} - Hult Prize'
-                message = f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the link to join - https://hult.edcnitd.co.in/leader-invitation/{token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
+                message = f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the link to join - {settings.SITE_URL}/leader-invitation/{token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
                 recipient_list = [email3]
 
-                context = {'link':f'https://hult.edcnitd.co.in/leader-invitation/{token}','request':f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the button to join','button_name':"Join",'subject':subject}
+                context = {'link':f'{settings.SITE_URL}/leader-invitation/{token}','request':f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the button to join','button_name':"Join",'subject':subject}
                 html_message = render_to_string('sendemail.html',context)
                 plain_message = strip_tags(html_message)
 
@@ -182,7 +191,7 @@ def leaderInvitation(request, token):
             message = f'{first_name} {last_name} has successfully joined your Team {team.team_name} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
             recipient_list = [team.user.email]
 
-            context = {'link':f'https://hult.edcnitd.co.in/login','request':f'{first_name} {last_name} has successfully joined your Team {team.team_name}. Click on the button below to login :','button_name':"Login",'subject':subject}
+            context = {'link':f'{settings.SITE_URL}/login','request':f'{first_name} {last_name} has successfully joined your Team {team.team_name}. Click on the button below to login :','button_name':"Login",'subject':subject}
             html_message = render_to_string('sendemail.html',context)
             plain_message = strip_tags(html_message)
 
@@ -207,7 +216,7 @@ def handleLogin(request):
             messages.error(request, 'User not found')
             return redirect('/login')
         team_obj = Team.objects.filter(user=user_obj).first()
-        if not team_obj.is_verified:
+        if team_obj and not team_obj.is_verified:
             messages.info(request, 'Profile is not verified yet. Please check your mail')
             return redirect('/login')
         user = authenticate(username=username, password=password)
@@ -302,11 +311,11 @@ def error(request):
 
 def sendMail(email, token):
     subject = 'Verify your account - Hult Prize'
-    message = f'Please click the link to verify your account https://hult.edcnitd.co.in/verify/{token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
+    message = f'Please click the link to verify your account {settings.SITE_URL}/verify/{token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
     email_from = settings.EMAIL_HOST_USER
     recipient_list = [email]
     context = {
-        'link': f'https://hult.edcnitd.co.in/verify/{token}',
+        'link': f'{settings.SITE_URL}/verify/{token}',
         'request': 'Please click the link to verify your account',
         'button_name': "Verify Email",
         'subject': subject,
@@ -327,7 +336,7 @@ def send_registration_reminder(user):
     recipient_list = [user.email]
 
     context = {
-        'link': f'https://hult.edcnitd.co.in/join-team',
+        'link': f'{settings.SITE_URL}/join-team',
         'request': f'Dear {user.first_name}, please complete your registration for the Hult Prize. Click on the button to complete your registration.',
         'button_name': "Complete Registration",
         'subject': subject,
@@ -450,18 +459,18 @@ def joinTeam(request):
             messages.warning(request, 'Registration is now closed')
             return redirect('/join-team')
         else:
-            if Team.objects.filter(user=request.user).first().is_leader == False and Team.objects.filter(user = request.user).__len__ == 1:
+            if Team.objects.filter(user=request.user).first().is_leader == False and Team.objects.filter(user=request.user).count() == 1:
                 auth_token = request.POST.get('auth_token')
                 team = Team.objects.filter(auth_token=auth_token).first()
                 team_from = Team.objects.filter(user=request.user).first()
                 team_leader_email = team.user.email
                 if team_from.can_request == True:
                     subject = f'Request to join your team - {request.user.first_name + " " + request.user.last_name}'
-                    message = f'{request.user.first_name + " " + request.user.last_name} would like to join your team.\nClick on the link to add - https://hult.edcnitd.co.in/accept-invitation/{Team.objects.filter(user=request.user).first().auth_token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
+                    message = f'{request.user.first_name + " " + request.user.last_name} would like to join your team.\nClick on the link to add - {settings.SITE_URL}/accept-invitation/{Team.objects.filter(user=request.user).first().auth_token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
                     email_from = settings.EMAIL_HOST_USER
                     recipient_list = [team_leader_email]
 
-                    context={'link':f'https://hult.edcnitd.co.in/accept-invitation/{Team.objects.filter(user=request.user).first().auth_token}','request':f'{request.user.first_name + " " + request.user.last_name} would like to join your team.\nClick on the link to add','button_name':"Accept Invite",'subject':subject}
+                    context={'link':f'{settings.SITE_URL}/accept-invitation/{Team.objects.filter(user=request.user).first().auth_token}','request':f'{request.user.first_name + " " + request.user.last_name} would like to join your team.\nClick on the link to add','button_name':"Accept Invite",'subject':subject}
 
                     html_message = render_to_string('sendemail.html',context)
                     plain_message = strip_tags(html_message)
@@ -482,10 +491,10 @@ def joinTeam(request):
                     delta = date_now - team_timestamp
                     if delta.days >= 1:
                         subject = f'Request to join your team - {request.user.first_name + " " + request.user.last_name}'
-                        message = f'{request.user.first_name + " " + request.user.last_name} would like to join your team.\nClick on the link to add - https://hult.edcnitd.co.in/accept-invitation/{Team.objects.filter(user=request.user).first().auth_token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
+                        message = f'{request.user.first_name + " " + request.user.last_name} would like to join your team.\nClick on the link to add - {settings.SITE_URL}/accept-invitation/{Team.objects.filter(user=request.user).first().auth_token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
                         email_from = settings.EMAIL_HOST_USER
                         recipient_list = [team_leader_email]
-                        context={'link':f'https://hult.edcnitd.co.in/accept-invitation/{Team.objects.filter(user=request.user).first().auth_token}','request':f'{request.user.first_name + " " + request.user.last_name} would like to join your team.\nClick on the link to add','button_name':"Accept Invite",'subject':subject}
+                        context={'link':f'{settings.SITE_URL}/accept-invitation/{Team.objects.filter(user=request.user).first().auth_token}','request':f'{request.user.first_name + " " + request.user.last_name} would like to join your team.\nClick on the link to add','button_name':"Accept Invite",'subject':subject}
                         html_message = render_to_string('sendemail.html',context)
                         plain_message = strip_tags(html_message)
 
@@ -509,13 +518,16 @@ def joinTeam(request):
     else:
         try:
             if request.user.is_authenticated:
-                teams = Team.objects.exclude(user=request.user).exclude(team_name='')
+                teams = Team.objects.exclude(team_name='')
                 data = []
-                team_from = Team.objects.filter(user=request.user).first()
-                
-                if not team_from:
-                    messages.error(request, 'No team found for your account. Please contact support.')
-                    return redirect('/')
+                team_from, _ = Team.objects.get_or_create(
+                    user=request.user,
+                    defaults={
+                        'auth_token': str(uuid.uuid4()),
+                        'is_verified': True,
+                        'leader_phone_no': '',
+                    },
+                )
                 
                 team_timestamp = team_from.can_request_timestamp.date()
                 date_now = datetime.now().date()
@@ -543,20 +555,21 @@ def joinTeam(request):
                                 team_from.can_request_timestamp = datetime.now()
                                 team_from.request_sent_to = ''
                                 team_from.save()
-                    if team_member.count() != 0:
-                        no_of_members = 0
-                        for tm in team_member:
-                            if tm.email != '':
-                                no_of_members += 1
-                        data.append({
-                            'team_name':team.team_name,
-                            'leader': team.user.first_name + " " + team.user.last_name,
-                            'auth_token': team.auth_token,
-                            'team_member': team_member,
-                            'is_leader': team_from.is_leader,
-                            'can_request': can_request,
-                            'no_of_members': no_of_members
-                        })
+                    no_of_members = 0
+                    for tm in team_member:
+                        if tm.email != '':
+                            no_of_members += 1
+                    leader_name = f"{team.user.first_name} {team.user.last_name}".strip() or team.user.username
+                    data.append({
+                        'team_name': team.team_name,
+                        'leader': leader_name,
+                        'auth_token': team.auth_token,
+                        'team_member': team_member,
+                        'is_leader': team_from.is_leader,
+                        'can_request': can_request,
+                        'no_of_members': no_of_members,
+                        'is_own_team': team.user == request.user,
+                    })
                 return render(request, 'join-team.html', { 'data': data })
             else:
                 return redirect('/')
@@ -614,7 +627,7 @@ def acceptInvitation(request, auth_token):
             subject = 'Request accepted - Hult Prize'
             email_from = settings.EMAIL_HOST_USER
             recipient_list = [Team.objects.filter(auth_token=auth_token).first().user.email]
-            context = {'link':f'https://hult.edcnitd.co.in/login','request':f'Your request to join the team, {Team.objects.filter(user=request.user).first().team_name}, has been accepted. Click on the button below to login :','button_name':"Login",'subject':subject}
+            context = {'link':f'{settings.SITE_URL}/login','request':f'Your request to join the team, {Team.objects.filter(user=request.user).first().team_name}, has been accepted. Click on the button below to login :','button_name':"Login",'subject':subject}
             html_message = render_to_string('sendemail.html',context)
             plain_message = strip_tags(html_message)
 
