@@ -15,6 +15,7 @@ from django.utils.html import strip_tags
 from django.utils.encoding import force_bytes, force_str
 from django.shortcuts import HttpResponse, redirect, render
 from .models import *
+from .sheets import sync_teams_async, sync_teams_to_sheet
 from datetime import datetime
 from django.core.mail import send_mail
 
@@ -75,6 +76,7 @@ def createTeam(request):
                 is_team_leader = Team.objects.filter(user=request.user).first()
                 is_team_leader.is_leader = False
                 is_team_leader.save()
+                sync_teams_async()
                 return redirect('/join-team')
             if ((email1 != '' and (email1 == email2 or email1 == email3)) or (email2 != '' and (email2 == email1 or email2 == email3)) or (email3 != '' and (email3 == email1 or email3 == email2)) or (email1 == teamKey.user.email or email2 == teamKey.user.email or email3 == teamKey.user.email)):
                 messages.error(request, 'Email cannot be same')
@@ -140,6 +142,7 @@ def createTeam(request):
             is_team_leader = Team.objects.filter(user=request.user).first()
             is_team_leader.is_leader = True
             is_team_leader.save()
+            sync_teams_async()
             messages.success(request, 'Invitation to join has been sent to the submitted email/s')
             messages.warning(request, 'After the invitation has been accepted, it will be visible here')
             return redirect('/create-team')
@@ -201,6 +204,7 @@ def leaderInvitation(request, token):
             email.send()
             #send_mail(subject, message, settings.EMAIL_HOST_USER, recipient_list)
             unverified.delete()
+            sync_teams_async()
             messages.success(request, 'You have successfully joined the team')
             return redirect('/')
         else:
@@ -364,6 +368,7 @@ def verify(request, auth_token):
                 return redirect('/')
             team_obj.is_verified = True
             team_obj.save()
+            sync_teams_async()
             messages.success(request, 'Your account has been verified')
             return redirect('/login')
         else:
@@ -433,6 +438,21 @@ def teamsCSV(request):
                 ]
             )
     return response
+
+
+def syncSheets(request):
+    if not request.user.is_authenticated:
+        return redirect('/login')
+    if not request.user.is_staff and not request.user.is_superuser:
+        messages.error(request, "You don't have permission to access this page.")
+        return redirect('/')
+    ok = sync_teams_to_sheet()
+    if ok:
+        return HttpResponse('Google Sheet synced successfully.')
+    return HttpResponse(
+        'Google Sheet sync skipped or failed. Check GOOGLE_SHEETS_CREDENTIALS_JSON and GOOGLE_SHEET_ID.',
+        status=500,
+    )
 
 def faqs(request):
     faqs = Faq.objects.all()
@@ -624,6 +644,7 @@ def acceptInvitation(request, auth_token):
                 TeamMember(team=team, first_name='', last_name='', phone_no='', email='').save()
             team.is_leader = True
             team.save()
+            sync_teams_async()
             subject = 'Request accepted - Hult Prize'
             email_from = settings.EMAIL_HOST_USER
             recipient_list = [Team.objects.filter(auth_token=auth_token).first().user.email]

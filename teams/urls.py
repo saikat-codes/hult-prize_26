@@ -19,6 +19,7 @@ urlpatterns = [
     path('faqs', views.faqs, name="faqs"),
     path('speakers', views.speakers, name="speakers"),
     path('teamsCSV', views.teamsCSV, name="teamsCSV"),
+    path('sync-sheets', views.syncSheets, name="syncSheets"),
     path('verify/<auth_token>', views.verify, name="verify"),
     path('error', views.error, name="error"),
     path('request-password-reset',views.forgotPassword,name="request_password_reset"),

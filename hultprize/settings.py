@@ -177,3 +177,6 @@ EMAIL_BACKEND = env(
     else 'django.core.mail.backends.console.EmailBackend',
 )
 
+GOOGLE_SHEETS_CREDENTIALS_JSON = env('GOOGLE_SHEETS_CREDENTIALS_JSON', default='')
+GOOGLE_SHEET_ID = env('GOOGLE_SHEET_ID', default='')
+
