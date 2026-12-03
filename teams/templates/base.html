@@ -48,12 +48,106 @@
         font-family: "Inter", "Poppins", sans-serif;
         overflow-x: hidden;
       }
+
+      /* Global Scroll Progress Bar */
+      #scroll-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 0%;
+        height: 3px;
+        background: linear-gradient(90deg, var(--pink) 0%, #8b5cf6 50%, var(--gradient-start) 100%);
+        z-index: 10000;
+        transition: width 0.08s linear;
+        pointer-events: none;
+      }
+
+      /* Navbar Scroll Elevation */
+      .navbar {
+        transition: background-color 0.3s ease, box-shadow 0.3s ease, backdrop-filter 0.3s ease;
+      }
+
+      .navbar.scrolled {
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        backdrop-filter: blur(10px);
+      }
+
+      /* Back to Top Button */
+      #back-to-top {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: none;
+        background: linear-gradient(135deg, var(--pink) 0%, var(--purple) 100%);
+        color: #ffffff;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(236, 0, 140, 0.35);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(14px);
+        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease, box-shadow 0.3s ease;
+        z-index: 9990;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #back-to-top.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      #back-to-top:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(236, 0, 140, 0.5);
+      }
+
+      /* Clickable Footer Contact Links */
+      .footer-contact-link {
+        color: rgba(255, 255, 255, 0.78);
+        text-decoration: none;
+        transition: color 0.25s ease;
+      }
+
+      .footer-contact-link:hover {
+        color: var(--pink);
+        text-decoration: underline;
+      }
+
+      /* Global Scroll Reveal */
+      .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .reveal {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+      }
     </style>
     {% block css %}{% endblock css %}
     <link rel="stylesheet" href="{% static 'css/navbar.css' %}" />
     <link rel="stylesheet" href="{% static 'css/home.css' %}" />
   </head>
   <body>
+    <!-- scroll progress -->
+    <div id="scroll-progress"></div>
+
     <!-- opacity -->
     <div id="opacity"></div>
 
@@ -221,16 +315,27 @@
         <div class="footer-section">
           <h4 class="footer-heading">Contact</h4>
           <p class="footer-text">
-            <i class="fa-solid fa-map-pin"></i> Mahatma Gandhi Avenue,<br />
-            A-Zone, Durgapur, West Bengal<br />
-            713209
+            <i class="fa-solid fa-map-pin"></i>
+            <a
+              href="https://maps.google.com/?q=NIT+Durgapur+Mahatma+Gandhi+Avenue+Durgapur+713209"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-contact-link"
+            >
+              Mahatma Gandhi Avenue,<br />
+              A-Zone, Durgapur, West Bengal<br />
+              713209
+            </a>
           </p>
           <p class="footer-text">
-            <i class="fa-solid fa-phone"></i> +91 9073754457 (Aniruddh)<br />
-            <i class="fa-solid fa-phone"></i> +91 9692132925 (Ishan)
+            <i class="fa-solid fa-phone"></i>
+            <a href="tel:+919073754457" class="footer-contact-link">+91 9073754457 (Aniruddh)</a><br />
+            <i class="fa-solid fa-phone"></i>
+            <a href="tel:+919692132925" class="footer-contact-link">+91 9692132925 (Ishan)</a>
           </p>
           <p class="footer-text">
-            <i class="fa-solid fa-envelope"></i> edc@nitdgp.ac.in
+            <i class="fa-solid fa-envelope"></i>
+            <a href="mailto:edc@nitdgp.ac.in" class="footer-contact-link">edc@nitdgp.ac.in</a>
           </p>
         </div>
       </div>
@@ -243,7 +348,62 @@
       </div>
     </footer>
 
+    <button id="back-to-top" aria-label="Back to top" title="Back to top">
+      <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
     <script src="{% static 'js/navbar.js' %}"></script>
+    <script>
+      (function () {
+        const progress = document.getElementById("scroll-progress");
+        const navbar = document.querySelector(".navbar");
+        const backToTop = document.getElementById("back-to-top");
+
+        function onScroll() {
+          const scrollTop = window.scrollY || document.documentElement.scrollTop;
+          const docHeight =
+            document.documentElement.scrollHeight -
+            document.documentElement.clientHeight;
+          if (progress && docHeight > 0) {
+            progress.style.width = (scrollTop / docHeight) * 100 + "%";
+          }
+          if (navbar) {
+            navbar.classList.toggle("scrolled", scrollTop > 20);
+          }
+          if (backToTop) {
+            backToTop.classList.toggle("visible", scrollTop > 350);
+          }
+        }
+
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        if (backToTop) {
+          backToTop.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        }
+
+        if ("IntersectionObserver" in window) {
+          const revealTargets = document.querySelectorAll(
+            ".winner-card, .speaker-item, .section-card, .timeline-card, .step-item"
+          );
+          revealTargets.forEach((el) => el.classList.add("reveal"));
+          const obs = new IntersectionObserver(
+            (entries, observer) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("is-visible");
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.1, rootMargin: "0px 0px -30px 0px" }
+          );
+          revealTargets.forEach((el) => obs.observe(el));
+        }
+      })();
+    </script>
     {% block script %}{% endblock script %}
   </body>
 </html>
