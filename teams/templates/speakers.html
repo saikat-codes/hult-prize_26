@@ -192,18 +192,20 @@
   .winner-card-image {
     position: relative;
     width: 100%;
-    height: 380px;
+    height: 260px;
     overflow: hidden;
     flex-shrink: 0;
+    background: #0f172a;
   }
 
   .winner-card-image img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    background: #f8fafc;
+    object-fit: cover;
+    object-position: center;
     transition: transform 0.4s ease;
-    padding: 10px;
+    padding: 0;
+    display: block;
   }
 
   .winner-card:hover .winner-card-image img {
@@ -270,40 +272,53 @@
   }
 
   .speaker-item {
-    max-width: 1200px;
-    margin: 0 auto 80px;
+    max-width: 1160px;
+    margin: 0 auto 56px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 48px;
     align-items: center;
+    background: #ffffff;
+    border: 1px solid #eef2f6;
+    border-radius: 24px;
+    padding: 36px;
+    box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
   }
 
-  .speaker-item.reverse {
-    direction: rtl;
+  .speaker-item.reverse .speaker-image {
+    order: 2;
   }
 
-  .speaker-item.reverse > * {
-    direction: ltr;
+  .speaker-item.reverse .speaker-content {
+    order: 1;
+  }
+
+  .speaker-image {
+    width: 100%;
+    height: 380px;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
+    background: #f8fafc;
   }
 
   .speaker-image img {
     width: 100%;
-    height: 480px;
-    object-fit: contain;
-    background: #f8fafc;
-    border-radius: 20px;
-    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
-    transition: all 0.4s ease;
-    padding: 20px;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 18px;
+    transition: transform 0.4s ease;
+    padding: 0;
+    display: block;
   }
 
   .speaker-image img:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+    transform: scale(1.03);
   }
 
   .speaker-content {
-    padding: 20px;
+    padding: 8px 12px;
     max-width: 100%;
     overflow: hidden;
   }
@@ -385,24 +400,26 @@
     }
 
     .winner-card-image {
-      height: 350px;
+      height: 240px;
     }
 
     .speaker-item {
       grid-template-columns: 1fr;
-      gap: 40px;
+      gap: 28px;
+      padding: 24px;
     }
 
-    .speaker-item.reverse {
-      direction: ltr;
+    .speaker-item.reverse .speaker-image,
+    .speaker-item.reverse .speaker-content {
+      order: unset;
     }
 
     .speaker-content h3 {
       font-size: 32px;
     }
 
-    .speaker-image img {
-      height: 400px;
+    .speaker-image {
+      height: 320px;
     }
   }
 
@@ -420,11 +437,11 @@
     }
 
     .winner-card-image {
-      height: 300px;
+      height: 220px;
     }
 
-    .speaker-image img {
-      height: 300px;
+    .speaker-image {
+      height: 260px;
     }
   }
 </style>

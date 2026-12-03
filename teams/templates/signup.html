@@ -13,7 +13,7 @@ Up{% endblock title%} {% block css %}
   }
 
   body {
-    background: var(--pink);
+    background: linear-gradient(135deg, #1d1563 0%, #8e0b77 50%, #ec008c 100%);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -24,26 +24,41 @@ Up{% endblock title%} {% block css %}
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 100px 2rem 40px;
+    padding: 110px 2rem 50px;
   }
 
   .signup-card {
     background-color: var(--white);
     border-radius: 24px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    padding: 50px;
-    max-width: 500px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32);
+    padding: 44px;
+    max-width: 520px;
     width: 100%;
+    animation: cardFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes cardFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   .signup-logo {
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 24px;
   }
 
   .signup-logo img {
-    width: 150px;
+    width: 100%;
+    max-width: 360px;
     height: auto;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(29, 21, 99, 0.16);
   }
 
   .signup-title {
@@ -270,7 +285,7 @@ Up{% endblock title%} {% block css %}
 <div class="signup-container">
   <div class="signup-card">
     <div class="signup-logo">
-      <img src="{% static 'assets/edcnewlogo.png' %}" alt="Hult Prize Logo" />
+      <img src="{% static 'assets/hult-edc-banner.jpg' %}" alt="EF Hult Prize & EDC NIT Durgapur" />
     </div>
     <h1 class="signup-title">Create Account</h1>
 
