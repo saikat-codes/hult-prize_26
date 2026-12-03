@@ -431,7 +431,12 @@
 {% endblock css %} {% block body %}
 <!-- Gradient Banner -->
 <div class="gradient-banner">
-  <a href="/faqs">Meet Stick 'Em, our 2025 Hult Prize winners</a>
+  <a
+    href="https://www.hultprize.org/en/hult-prize-winners/2026/flow-guard-solutions"
+    target="_blank"
+    rel="noopener noreferrer"
+    >Meet Flow Guard Solutions, our 2026 Hult Prize winners</a
+  >
 </div>
 
 <!-- Hero Section -->
@@ -448,6 +453,34 @@
       Celebrating the visionary teams that transformed ideas into impact across
       the years
     </p>
+  </div>
+
+  <!-- 2026 Global Winner -->
+  <div class="year-section">
+    <div class="year-header">
+      <h3 class="year-title">2026</h3>
+      <div class="year-divider"></div>
+    </div>
+    <div class="winners-grid" style="grid-template-columns: minmax(0, 440px); justify-content: center;">
+      <div class="winner-card">
+        <div class="winner-card-image">
+          <span class="winner-badge">2026 Global Winner</span>
+          <img
+            src="{% static 'assets/flowguard2026.jpg' %}"
+            alt="Flow Guard Solutions"
+          />
+        </div>
+        <div class="winner-card-content">
+          <h3>Flow Guard Solutions</h3>
+          <p>
+            Co-founded by Mohammed Ahmed and Omar Khalifa from KAUST, Flow Guard
+            Solutions won the 2026 Hult Prize $1M grand prize with AI-powered
+            ultrasonic smart water meters that detect hidden leaks and prevent
+            water waste.
+          </p>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- 2025 Winners -->
