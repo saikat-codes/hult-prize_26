@@ -98,7 +98,18 @@ def createTeam(request):
             messages.warning(request, 'Registration is now closed')
             return redirect('/join-team')
         else:
-            team_name = request.POST.get('team_name')
+            teamKey = Team.objects.filter(user=request.user).first()
+            if request.POST.get('delete_team') == '1' and teamKey:
+                messages.warning(request, 'Team deleted. Now you can join other team or create again')
+                TeamMember.objects.filter(team=teamKey).all().delete()
+                UnverifiedTeamMember.objects.filter(team=teamKey).all().delete()
+                teamKey.team_name = ''
+                teamKey.is_leader = False
+                teamKey.save()
+                sync_teams_async()
+                return redirect('/join-team')
+
+            team_name = (request.POST.get('team_name') or '').strip()
             if team_name == '':
                 messages.error(request, 'Team name is required')
                 return redirect('/create-team')
@@ -125,16 +136,12 @@ def createTeam(request):
             email3 = request.POST.get('email-3').strip()
             phone3 = request.POST.get('phone-3')
             teamKey = Team.objects.filter(user=request.user).first()
-            if ((email1 == '' and email2 == '' and email3 == '') or (phone1 == '' and phone2 == '' and phone3 == '')):
-                messages.warning(request, 'Team deleted. Now you can join other team or create again')
-                TeamMember.objects.filter(team=teamKey).all().delete()
-                UnverifiedTeamMember.objects.filter(team=teamKey).all().delete()
-                is_team_leader = Team.objects.filter(user=request.user).first()
-                is_team_leader.team_name = ''
-                is_team_leader.is_leader = False
-                is_team_leader.save()
+            if email1 == '' and email2 == '' and email3 == '':
+                teamKey.is_leader = True
+                teamKey.save()
                 sync_teams_async()
-                return redirect('/join-team')
+                messages.success(request, f'Team "{team_name}" created! Single participants can now request to join your team.')
+                return redirect('/create-team')
             if ((email1 != '' and (email1 == email2 or email1 == email3)) or (email2 != '' and (email2 == email1 or email2 == email3)) or (email3 != '' and (email3 == email1 or email3 == email2)) or (email1 == teamKey.user.email or email2 == teamKey.user.email or email3 == teamKey.user.email)):
                 messages.error(request, 'Email cannot be same')
                 return redirect('/create-team')
