@@ -11,6 +11,7 @@ from .models import Team, TeamMember
 logger = logging.getLogger(__name__)
 
 SCOPES = ['https://www.googleapis.com/auth/spreadsheets']
+_sync_lock = threading.Lock()
 
 
 def _build_rows():
@@ -84,13 +85,14 @@ def sync_teams_to_sheet(return_error=False):
         return (False, msg) if return_error else False
 
     try:
-        creds_info = json.loads(creds_raw, strict=False)
-        credentials = Credentials.from_service_account_info(creds_info, scopes=SCOPES)
-        client = gspread.authorize(credentials)
-        worksheet = client.open_by_key(sheet_id).sheet1
-        rows = _build_rows()
-        worksheet.clear()
-        worksheet.update('A1', rows, value_input_option='USER_ENTERED')
+        with _sync_lock:
+            creds_info = json.loads(creds_raw, strict=False)
+            credentials = Credentials.from_service_account_info(creds_info, scopes=SCOPES)
+            client = gspread.authorize(credentials)
+            worksheet = client.open_by_key(sheet_id).sheet1
+            rows = _build_rows()
+            worksheet.clear()
+            worksheet.update(values=rows, range_name='A1', value_input_option='USER_ENTERED')
         return (True, None) if return_error else True
     except Exception as exc:
         logger.warning('Google Sheets sync failed: %s', exc)
