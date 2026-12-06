@@ -29,7 +29,7 @@ Durgapur{% endblock title %} {% block css %}
   }
 
   .gradient-banner {
-    background: linear-gradient(90deg, #2a1dd8 0%, #ce038c 100%);
+    background: linear-gradient(90deg, #ec008c 0%, #6d28d9 50%, #00a8e8 100%);
     padding: 14px 0;
     text-align: center;
     position: relative;
@@ -51,13 +51,13 @@ Durgapur{% endblock title %} {% block css %}
   }
 
   .hero-section {
-    background: #000000;
+    background: radial-gradient(ellipse at top center, rgba(109, 40, 217, 0.24) 0%, rgba(236, 0, 140, 0.1) 38%, #050508 75%);
     min-height: 90vh;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 40px 2rem 80px;
+    padding: 48px 2rem 80px;
     position: relative;
   }
 
@@ -136,9 +136,11 @@ Durgapur{% endblock title %} {% block css %}
   }
 
   .hero-logo {
-    width: 500px;
+    width: min(460px, 88vw);
     height: auto;
-    margin-bottom: 30px;
+    margin-bottom: 32px;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(236, 0, 140, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.14);
     animation: fadeIn 1.5s ease-out;
   }
 
@@ -1536,8 +1538,8 @@ Durgapur{% endblock title %} {% block css %}
 
     <div class="hero-content">
       <img
-        src="{% static 'assets/hultprizelogonewcropped.png' %}"
-        alt="Hult Prize Logo"
+        src="{% static 'assets/hultnitd2027.jpg' %}"
+        alt="EF Hult Prize NIT Durgapur"
         class="hero-logo"
       />
       <h1 class="hero-title">One million to change the world</h1>
