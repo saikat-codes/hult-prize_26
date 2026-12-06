@@ -1,4 +1,5 @@
 import os
+import threading
 import uuid, csv
 import re
 from urllib.parse import urlparse
@@ -276,10 +277,16 @@ def handleSignUp(request):
                 if not re.match(pattern, email):
                     messages.warning(request, 'Please use a valid nitdgp.ac.in email address.')
                     return redirect('/signup')
-                if User.objects.filter(username=username).first():
-                    messages.warning(request, 'Username is already taken')
-                    return redirect('/signup')
-                if User.objects.filter(email=email).first():
+                existing_user = User.objects.filter(username=username).first() or User.objects.filter(email=email).first()
+                if existing_user:
+                    existing_team = Team.objects.filter(user=existing_user).first()
+                    if existing_team and not existing_team.is_verified and existing_user.email == email:
+                        sendMail(email, existing_team.auth_token)
+                        messages.info(request, 'Account already exists but is not verified. Verification email resent!')
+                        return redirect('/token')
+                    if User.objects.filter(username=username).exists():
+                        messages.warning(request, 'Username is already taken')
+                        return redirect('/signup')
                     messages.warning(request, 'Email is already taken.')
                     return redirect('/signup')
                 if password1 != password2:
@@ -340,7 +347,7 @@ def sendMail(email, token):
 
     msg = EmailMultiAlternatives(subject, plain_message, email_from, recipient_list)
     msg.attach_alternative(html_message, 'text/html')
-    msg.send()
+    threading.Thread(target=msg.send, kwargs={'fail_silently': True}, daemon=True).start()
     #send_mail(subject, message, None, recipient_list)
 
 def send_registration_reminder(user):
