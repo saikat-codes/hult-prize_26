@@ -24,6 +24,10 @@ def is_registration_open():
     registration_status = RegistrationsOpen.objects.first()
     return registration_status and registration_status.is_open
 
+def healthz(request):
+    return HttpResponse('ok', content_type='text/plain')
+
+
 def home(request):
     return render(request, 'home.html')
 

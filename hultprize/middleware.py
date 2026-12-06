@@ -27,7 +27,11 @@ class RateLimitMiddleware:
     def __call__(self, request):
         path = request.path
 
-        if path.startswith(self.static_prefix) or path.startswith(self.media_prefix):
+        if (
+            path == '/healthz'
+            or path.startswith(self.static_prefix)
+            or path.startswith(self.media_prefix)
+        ):
             return self.get_response(request)
 
         ip = self._get_client_ip(request)

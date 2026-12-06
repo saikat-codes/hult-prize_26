@@ -6,6 +6,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('', views.home, name="home"),
+    path('healthz', views.healthz, name="healthz"),
     path('create-team', views.createTeam, name="createTeam"),
     path('join-team', views.joinTeam, name="joinTeam"),
     path('my-team', views.myTeam, name="myTeam"),
