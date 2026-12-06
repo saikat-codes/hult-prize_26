@@ -308,7 +308,7 @@ def handleSignUp(request):
                 email_domain = email.split('@')[1]
                 pattern = r"^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9.-]+\.)?nitdgp\.ac\.in$"
                 if not re.match(pattern, email):
-                    messages.warning(request, 'Please use a valid nitdgp.ac.in email address.')
+                    messages.warning(request, 'Please use a valid NIT Durgapur Email (@nitdgp.ac.in).')
                     return redirect('/signup')
                 existing_user = User.objects.filter(username=username).first() or User.objects.filter(email=email).first()
                 if existing_user:
