@@ -1,7 +1,9 @@
+import logging
 import os
 import threading
 import uuid, csv
 import re
+import requests
 from urllib.parse import urlparse
 from django.conf import settings
 from django.contrib import messages
@@ -24,6 +26,52 @@ from django.core.mail import send_mail
 def is_registration_open():
     registration_status = RegistrationsOpen.objects.first()
     return registration_status and registration_status.is_open
+
+
+def _send_html_email(subject, context, recipient_list):
+    """Render sendemail.html and send asynchronously via Brevo HTTPS API or Django SMTP."""
+    html_message = render_to_string('sendemail.html', context)
+    plain_message = strip_tags(html_message)
+    brevo_key = (getattr(settings, 'BREVO_API_KEY', '') or '').strip()
+
+    def _deliver():
+        try:
+            if brevo_key:
+                sender_email = (
+                    getattr(settings, 'BREVO_SENDER_EMAIL', '')
+                    or settings.EMAIL_HOST_USER
+                    or 'hultprize.nitdgp@gmail.com'
+                )
+                resp = requests.post(
+                    'https://api.brevo.com/v3/smtp/email',
+                    headers={
+                        'accept': 'application/json',
+                        'api-key': brevo_key,
+                        'content-type': 'application/json',
+                    },
+                    json={
+                        'sender': {'name': 'Hult Prize NIT Durgapur', 'email': sender_email},
+                        'to': [{'email': addr} for addr in recipient_list],
+                        'subject': subject,
+                        'htmlContent': html_message,
+                        'textContent': plain_message,
+                    },
+                    timeout=10,
+                )
+                if resp.status_code >= 400:
+                    logging.getLogger(__name__).warning(
+                        'Brevo email error (%s): %s', resp.status_code, resp.text
+                    )
+            else:
+                msg = EmailMultiAlternatives(
+                    subject, plain_message, settings.EMAIL_HOST_USER, recipient_list
+                )
+                msg.attach_alternative(html_message, 'text/html')
+                msg.send(fail_silently=True)
+        except Exception as exc:
+            logging.getLogger(__name__).warning('Email delivery failed: %s', exc)
+
+    threading.Thread(target=_deliver, daemon=True).start()
 
 def healthz(request):
     return HttpResponse('ok', content_type='text/plain')
@@ -104,13 +152,7 @@ def createTeam(request):
                 recipient_list = [email1]
 
                 context = {'link':f'{settings.SITE_URL}/leader-invitation/{token}','request':f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the button to join','button_name':"Join",'subject':subject}
-                html_message = render_to_string('sendemail.html',context)
-                plain_message = strip_tags(html_message)
-
-                email = EmailMultiAlternatives(subject,plain_message,settings.EMAIL_HOST_USER,recipient_list)
-                email.attach_alternative(html_message, 'text/html')
-                email.send()
-                #send_mail(subject, message, settings.EMAIL_HOST_USER, recipient_list)
+                _send_html_email(subject, context, recipient_list)
                 unverified1 = UnverifiedTeamMember(team=teamKey, first_name=fname1, last_name=lname1, email=email1, phone_no=phone1, token=token)
                 unverified1.save()
             if email2 != '':
@@ -120,13 +162,7 @@ def createTeam(request):
                 recipient_list = [email2]
 
                 context = {'link':f'{settings.SITE_URL}/leader-invitation/{token}','request':f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the button to join','button_name':"Join",'subject':subject}
-                html_message = render_to_string('sendemail.html',context)
-                plain_message = strip_tags(html_message)
-
-                email = EmailMultiAlternatives(subject,plain_message,settings.EMAIL_HOST_USER,recipient_list)
-                email.attach_alternative(html_message, 'text/html')
-                email.send()
-                #send_mail(subject, message, settings.EMAIL_HOST_USER, recipient_list)
+                _send_html_email(subject, context, recipient_list)
                 unverified2 = UnverifiedTeamMember(team=teamKey, first_name=fname2, last_name=lname2, email=email2, phone_no=phone2, token=token)
                 unverified2.save()
             if email3 != '':
@@ -136,13 +172,7 @@ def createTeam(request):
                 recipient_list = [email3]
 
                 context = {'link':f'{settings.SITE_URL}/leader-invitation/{token}','request':f'Invitation to join {request.user.first_name} {request.user.last_name}\'s team. Click on the button to join','button_name':"Join",'subject':subject}
-                html_message = render_to_string('sendemail.html',context)
-                plain_message = strip_tags(html_message)
-
-                email = EmailMultiAlternatives(subject,plain_message,settings.EMAIL_HOST_USER,recipient_list)
-                email.attach_alternative(html_message, 'text/html')
-                email.send()
-                #send_mail(subject, message, settings.EMAIL_HOST_USER, recipient_list)
+                _send_html_email(subject, context, recipient_list)
                 unverified3 = UnverifiedTeamMember(team=teamKey, first_name=fname3, last_name=lname3, email=email3, phone_no=phone3, token=token)
                 unverified3.save()
             is_team_leader = Team.objects.filter(user=request.user).first()
@@ -201,14 +231,7 @@ def leaderInvitation(request, token):
             recipient_list = [team.user.email]
 
             context = {'link':f'{settings.SITE_URL}/login','request':f'{first_name} {last_name} has successfully joined your Team {team.team_name}. Click on the button below to login :','button_name':"Login",'subject':subject}
-            html_message = render_to_string('sendemail.html',context)
-            plain_message = strip_tags(html_message)
-
-            email = EmailMultiAlternatives(subject,plain_message,settings.EMAIL_HOST_USER,recipient_list)
-            email.attach_alternative(html_message, 'text/html')
-
-            email.send()
-            #send_mail(subject, message, settings.EMAIL_HOST_USER, recipient_list)
+            _send_html_email(subject, context, recipient_list)
             unverified.delete()
             sync_teams_async()
             messages.success(request, 'You have successfully joined the team')
@@ -331,9 +354,6 @@ def error(request):
 
 def sendMail(email, token):
     subject = 'Verify your account - Hult Prize'
-    message = f'Please click the link to verify your account {settings.SITE_URL}/verify/{token} \n\nWith Regards,\nTeam Entrepreneurship Development Cell (EDC NITD)'
-    email_from = settings.EMAIL_HOST_USER
-    recipient_list = [email]
     context = {
         'link': f'{settings.SITE_URL}/verify/{token}',
         'request': 'Please click the link to verify your account',
@@ -341,34 +361,18 @@ def sendMail(email, token):
         'subject': subject,
         'pre_registration_link': 'https://www.hultprize.org/startup-pre-registration-is-now-open/'
     }
-
-    html_message = render_to_string('sendemail.html', context)
-    plain_message = strip_tags(html_message)
-
-    msg = EmailMultiAlternatives(subject, plain_message, email_from, recipient_list)
-    msg.attach_alternative(html_message, 'text/html')
-    threading.Thread(target=msg.send, kwargs={'fail_silently': True}, daemon=True).start()
-    #send_mail(subject, message, None, recipient_list)
+    _send_html_email(subject, context, [email])
 
 def send_registration_reminder(user):
-    token = str(uuid.uuid4())
     subject = 'Reminder: Complete Your Registration for Hult Prize'
-    recipient_list = [user.email]
-
     context = {
         'link': f'{settings.SITE_URL}/join-team',
         'request': f'Dear {user.first_name}, please complete your registration for the Hult Prize. Click on the button to complete your registration.',
         'button_name': "Complete Registration",
         'subject': subject,
         'pre_registration_link': 'https://www.hultprize.org/startup-pre-registration-is-now-open/'
-
     }
-    html_message = render_to_string('sendemail.html', context)
-    plain_message = strip_tags(html_message)
-
-    email = EmailMultiAlternatives(subject, plain_message, settings.EMAIL_HOST_USER, recipient_list)
-    email.attach_alternative(html_message, 'text/html')
-    email.send()
+    _send_html_email(subject, context, [user.email])
 
 def send_reminders_to_users():
     users_to_remind = User.objects.filter(is_active=True)
@@ -507,13 +511,7 @@ def joinTeam(request):
                     recipient_list = [team_leader_email]
 
                     context={'link':f'{settings.SITE_URL}/accept-invitation/{Team.objects.filter(user=request.user).first().auth_token}','request':f'{request.user.first_name + " " + request.user.last_name} would like to join your team.\nClick on the link to add','button_name':"Accept Invite",'subject':subject}
-
-                    html_message = render_to_string('sendemail.html',context)
-                    plain_message = strip_tags(html_message)
-                    email = EmailMultiAlternatives(subject,plain_message,email_from,recipient_list)
-                    email.attach_alternative(html_message, 'text/html')
-                    email.send()
-                    #send_mail(subject, message, email_from, recipient_list)
+                    _send_html_email(subject, context, recipient_list)
                     team_from.can_request = False
                     team_from.can_request_timestamp = datetime.now()
                     team_from.request_sent_to = auth_token
@@ -531,13 +529,7 @@ def joinTeam(request):
                         email_from = settings.EMAIL_HOST_USER
                         recipient_list = [team_leader_email]
                         context={'link':f'{settings.SITE_URL}/accept-invitation/{Team.objects.filter(user=request.user).first().auth_token}','request':f'{request.user.first_name + " " + request.user.last_name} would like to join your team.\nClick on the link to add','button_name':"Accept Invite",'subject':subject}
-                        html_message = render_to_string('sendemail.html',context)
-                        plain_message = strip_tags(html_message)
-
-                        email = EmailMultiAlternatives(subject,plain_message,email_from,recipient_list)
-                        email.attach_alternative(html_message, 'text/html')
-                        email.send()
-                        #send_mail(subject, message, email_from, recipient_list)
+                        _send_html_email(subject, context, recipient_list)
                         team_from.can_request = False
                         team_from.can_request_timestamp = datetime.now()
                         team_from.save()
@@ -665,13 +657,7 @@ def acceptInvitation(request, auth_token):
             email_from = settings.EMAIL_HOST_USER
             recipient_list = [Team.objects.filter(auth_token=auth_token).first().user.email]
             context = {'link':f'{settings.SITE_URL}/login','request':f'Your request to join the team, {Team.objects.filter(user=request.user).first().team_name}, has been accepted. Click on the button below to login :','button_name':"Login",'subject':subject}
-            html_message = render_to_string('sendemail.html',context)
-            plain_message = strip_tags(html_message)
-
-            email = EmailMultiAlternatives(subject,plain_message,email_from,recipient_list)
-            email.attach_alternative(html_message, 'text/html')
-            email.send()
-            # send_mail(subject, message, email_from, recipient_list)
+            _send_html_email(subject, context, recipient_list)
             messages.success(request, 'Member added successfully')
             return redirect('/create-team')
         else:
@@ -698,12 +684,7 @@ def forgotPassword(request):
         #sending email
         subject = 'Reset Password - Hult Prize'
         context = {'link': link,'request':"You have requested to reset your password. Click the button below to proceed:",'button_name':"Reset Password",'subject':subject}
-        html_message = render_to_string('sendemail.html', context)
-        plain_message = strip_tags(html_message)
-        
-        email = EmailMultiAlternatives(subject, plain_message, settings.EMAIL_HOST_USER, [email])
-        email.attach_alternative(html_message, 'text/html')
-        email.send()
+        _send_html_email(subject, context, [email])
 
         return redirect('reset-token')
 

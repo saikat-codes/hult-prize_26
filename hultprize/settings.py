@@ -183,4 +183,6 @@ EMAIL_BACKEND = env(
 
 GOOGLE_SHEETS_CREDENTIALS_JSON = env('GOOGLE_SHEETS_CREDENTIALS_JSON', default='')
 GOOGLE_SHEET_ID = env('GOOGLE_SHEET_ID', default='')
+BREVO_API_KEY = env('BREVO_API_KEY', default='')
+BREVO_SENDER_EMAIL = env('BREVO_SENDER_EMAIL', default=EMAIL_HOST_USER or 'hultprize.nitdgp@gmail.com')
 
