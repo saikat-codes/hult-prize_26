@@ -335,11 +335,17 @@ Up{% endblock title%} {% block css %}
         <input
           type="text"
           class="form-input"
-          placeholder="Phone Number"
+          placeholder="Phone Number (10 digits)"
           id="phone-no"
           name="phone-no"
+          inputmode="numeric"
+          pattern="[0-9]{10}"
+          title="Phone number must be exactly 10 digits"
           required
         />
+        <small id="phone-error" style="color: #dc2626; display: none; margin-top: 6px; font-size: 13px;">
+          Phone number cannot exceed 10 digits (enter 10 digits without +91 or spaces).
+        </small>
       </div>
 
       <div class="form-group password-field">
@@ -478,5 +484,26 @@ Up{% endblock title%} {% block css %}
       }
     }
   });
+  const phoneInput = document.getElementById("phone-no");
+  const phoneError = document.getElementById("phone-error");
+  if (phoneInput && phoneError) {
+    function validatePhone() {
+      const val = phoneInput.value.trim();
+      if (val.length > 10) {
+        phoneInput.setCustomValidity("Phone number cannot exceed 10 characters.");
+        phoneError.textContent = "Phone number cannot exceed 10 digits (remove +91 or extra digits).";
+        phoneError.style.display = "block";
+      } else if (val.length > 0 && !/^\d{10}$/.test(val)) {
+        phoneInput.setCustomValidity("Please enter a valid 10-digit phone number.");
+        phoneError.textContent = "Please enter a valid 10-digit phone number.";
+        phoneError.style.display = "block";
+      } else {
+        phoneInput.setCustomValidity("");
+        phoneError.style.display = "none";
+      }
+    }
+    phoneInput.addEventListener("input", validatePhone);
+    phoneInput.addEventListener("blur", validatePhone);
+  }
 </script>
 {% endblock script %}

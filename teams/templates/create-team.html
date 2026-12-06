@@ -194,7 +194,7 @@ Team{% endblock title %} {% block css %}
       <div class="col">
         <div class="mb-3">
           <label for="phone-1" class="form-title">Phone No.</label>
-          <input type="text" class="custom-input" id="phone-1" name="phone-1" />
+          <input type="text" class="custom-input" id="phone-1" name="phone-1" inputmode="numeric" pattern="[0-9]{10}" title="Phone number must be 10 digits" />
         </div>
       </div>
     </div>
@@ -232,7 +232,7 @@ Team{% endblock title %} {% block css %}
       <div class="col">
         <div class="mb-3">
           <label for="phone-2" class="form-title">Phone No.</label>
-          <input type="text" class="custom-input" id="phone-2" name="phone-2" />
+          <input type="text" class="custom-input" id="phone-2" name="phone-2" inputmode="numeric" pattern="[0-9]{10}" title="Phone number must be 10 digits" />
         </div>
       </div>
     </div>
@@ -270,7 +270,7 @@ Team{% endblock title %} {% block css %}
       <div class="col">
         <div class="mb-3">
           <label for="phone-3" class="form-title">Phone No.</label>
-          <input type="text" class="custom-input" id="phone-3" name="phone-3" />
+          <input type="text" class="custom-input" id="phone-3" name="phone-3" inputmode="numeric" pattern="[0-9]{10}" title="Phone number must be 10 digits" />
         </div>
       </div>
     </div>
@@ -364,4 +364,19 @@ Team{% endblock title %} {% block css %}
   integrity="sha384-IDwe1+LCz02ROU9k972gdyvl+AESN10+x7tBKgc9I5HFtuNz0wWnPclzo6p9vxnk"
   crossorigin="anonymous"
 ></script>
+<script>
+  document.querySelectorAll('input[name^="phone-"]').forEach((input) => {
+    input.addEventListener("input", function () {
+      const val = this.value.trim();
+      if (val.length > 10) {
+        this.setCustomValidity("Phone number cannot exceed 10 digits.");
+        this.reportValidity();
+      } else if (val.length > 0 && !/^\d{10}$/.test(val)) {
+        this.setCustomValidity("Please enter a valid 10-digit phone number.");
+      } else {
+        this.setCustomValidity("");
+      }
+    });
+  });
+</script>
 {% endblock script %}

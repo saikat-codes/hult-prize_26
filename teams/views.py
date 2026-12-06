@@ -13,6 +13,7 @@ from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from django.utils.encoding import force_bytes, force_str
+from django.db import transaction
 from django.shortcuts import HttpResponse, redirect, render
 from .models import *
 from .sheets import sync_teams_async, sync_teams_to_sheet
@@ -280,13 +281,17 @@ def handleSignUp(request):
                 if password1 != password2:
                     messages.warning(request, 'Passwords do not match')
                     return redirect('/signup')
-                user =  User.objects.create_user(username, email, password1)
-                user.first_name = first_name
-                user.last_name = last_name
-                user.save()
-                auth_token = str(uuid.uuid4())
-                team = Team(user=user, auth_token=auth_token, leader_phone_no=phone_no, is_leader=False)
-                team.save()
+                if not re.match(r'^\d{10}$', (phone_no or '').strip()):
+                    messages.warning(request, 'Phone number must be exactly 10 digits.')
+                    return redirect('/signup')
+                with transaction.atomic():
+                    user = User.objects.create_user(username, email, password1)
+                    user.first_name = first_name
+                    user.last_name = last_name
+                    user.save()
+                    auth_token = str(uuid.uuid4())
+                    team = Team(user=user, auth_token=auth_token, leader_phone_no=phone_no.strip(), is_leader=False)
+                    team.save()
                 sendMail(email, auth_token)
                 return redirect('/token')
             except Exception as e:
