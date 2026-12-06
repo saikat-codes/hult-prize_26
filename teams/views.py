@@ -128,7 +128,9 @@ def createTeam(request):
             if ((email1 == '' and email2 == '' and email3 == '') or (phone1 == '' and phone2 == '' and phone3 == '')):
                 messages.warning(request, 'Team deleted. Now you can join other team or create again')
                 TeamMember.objects.filter(team=teamKey).all().delete()
+                UnverifiedTeamMember.objects.filter(team=teamKey).all().delete()
                 is_team_leader = Team.objects.filter(user=request.user).first()
+                is_team_leader.team_name = ''
                 is_team_leader.is_leader = False
                 is_team_leader.save()
                 sync_teams_async()
