@@ -51,7 +51,7 @@ Durgapur{% endblock title %} {% block css %}
   }
 
   .hero-section {
-    background: radial-gradient(ellipse at top center, rgba(109, 40, 217, 0.24) 0%, rgba(236, 0, 140, 0.1) 38%, #050508 75%);
+    background: radial-gradient(ellipse 80% 55% at 50% 38%, rgba(236, 0, 140, 0.24) 0%, rgba(109, 40, 217, 0.22) 32%, rgba(0, 168, 232, 0.12) 52%, #000000 80%);
     min-height: 90vh;
     display: flex;
     align-items: center;
@@ -136,11 +136,13 @@ Durgapur{% endblock title %} {% block css %}
   }
 
   .hero-logo {
-    width: min(460px, 88vw);
+    width: min(520px, 92vw);
     height: auto;
-    margin-bottom: 32px;
-    border-radius: 20px;
-    box-shadow: 0 20px 60px rgba(236, 0, 140, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    margin-bottom: 24px;
+    border: none;
+    box-shadow: none;
+    -webkit-mask-image: radial-gradient(ellipse 72% 68% at center, #000 38%, rgba(0, 0, 0, 0.65) 62%, transparent 92%);
+    mask-image: radial-gradient(ellipse 72% 68% at center, #000 38%, rgba(0, 0, 0, 0.65) 62%, transparent 92%);
     animation: fadeIn 1.5s ease-out;
   }
 
