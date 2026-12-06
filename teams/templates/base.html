@@ -401,6 +401,17 @@
           });
         }
 
+        // Global alert dismiss handler (works with or without Bootstrap JS)
+        document.addEventListener("click", function (e) {
+          const closeBtn = e.target.closest(".alert .btn-close");
+          if (closeBtn) {
+            const alertBox = closeBtn.closest(".alert");
+            if (alertBox) {
+              alertBox.remove();
+            }
+          }
+        });
+
         if ("IntersectionObserver" in window) {
           const revealTargets = document.querySelectorAll(
             ".winner-card, .speaker-item, .section-card, .timeline-card, .step-item"

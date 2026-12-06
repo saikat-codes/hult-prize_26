@@ -225,30 +225,41 @@ Up{% endblock title%} {% block css %}
   role="alert"
   style="
     position: fixed;
-    top: 80px;
-    right: 20px;
-    z-index: 1000;
+    top: 82px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 460px;
+    margin-top: 0;
+    z-index: 1050;
     background-color: var(--pink);
     color: white;
-    padding: 20px;
+    padding: 14px 18px;
     border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    max-width: 400px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   "
 >
-  <strong>Message: </strong> &nbsp;{{ message }}
+  <span style="line-height: 1.45;"><strong>Message:</strong> {{ message }}</span>
   <button
     type="button"
     class="btn-close"
-    data-bs-dismiss="alert"
+    onclick="this.closest('.alert').remove()"
     aria-label="Close"
     style="
       background: none;
       border: none;
       color: white;
-      font-size: 24px;
       cursor: pointer;
-      margin-left: 10px;
+      padding: 4px;
+      margin-left: auto;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     "
   >
     <svg
