@@ -38,6 +38,7 @@
 
   /* max-width: 700px; */
   width: 400px;
+  max-width: calc(100vw - 32px);
   /* margin: 30px;
   margin: auto; */
   background: #fff;

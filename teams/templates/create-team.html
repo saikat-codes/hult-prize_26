@@ -9,10 +9,8 @@ Team{% endblock title %} {% block css %}
     height: 100vh;
     width: 100%;
     position: fixed;
-  }
-  .burger {
-    position: absolute;
-    right: 15px;
+    top: 0;
+    left: 0;
   }
   input[readonly=""] {
     cursor: not-allowed;
@@ -21,7 +19,7 @@ Team{% endblock title %} {% block css %}
   .navbar-buffer {
     display: block;
     width: 100%;
-    height: 100px;
+    height: 90px;
   }
 
   @media (max-width: 968px) {
@@ -41,7 +39,7 @@ Team{% endblock title %} {% block css %}
     }
 
     .navbar-buffer {
-      height: 110px;
+      height: 82px;
     }
   }
 </style>
@@ -69,7 +67,7 @@ Team{% endblock title %} {% block css %}
 {% endfor %}
 
 <!-- fix this later juniors -->
-<div class="navbar-buffer">.</div>
+<div class="navbar-buffer"></div>
 
 <div class="join-team-box container">
   <a href="/join-team">View all Teams</a>

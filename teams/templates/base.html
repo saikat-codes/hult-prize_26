@@ -44,9 +44,25 @@
         box-sizing: border-box;
       }
 
+      html,
       body {
         font-family: "Inter", "Poppins", sans-serif;
         overflow-x: hidden;
+        max-width: 100%;
+      }
+
+      /* Ensure Django flash alerts clear the fixed navbar on all pages */
+      .alert {
+        margin-top: 76px;
+        margin-bottom: 0;
+        position: relative;
+        z-index: 900;
+      }
+
+      @media (max-width: 600px) {
+        .alert {
+          margin-top: 70px;
+        }
       }
 
       /* Global Scroll Progress Bar */
