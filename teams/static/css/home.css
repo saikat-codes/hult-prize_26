@@ -404,16 +404,22 @@
 }
 .alert {
   width: 100%;
-  height: 50px;
-  /* margin-top: 60px; */
-  top: 60px;
-  position: absolute;
-  z-index: 100;
+  min-height: 48px;
+  height: auto;
+  top: 0;
+  position: relative;
+  margin-top: 70px;
+  z-index: 900;
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  padding: 0 10px;
+  gap: 8px;
+  padding: 10px 44px 10px 16px;
   background-color: #d1e7dd;
+}
+.alert strong {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .alert-success {
   color: #0f5132;
