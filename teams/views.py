@@ -30,7 +30,8 @@ def is_registration_open():
 
 def _send_html_email(subject, context, recipient_list):
     """Render sendemail.html and send asynchronously via Brevo HTTPS API or Django SMTP."""
-    html_message = render_to_string('sendemail.html', context)
+    ctx = {'site_url': settings.SITE_URL, **context}
+    html_message = render_to_string('sendemail.html', ctx)
     plain_message = strip_tags(html_message)
     brevo_key = (getattr(settings, 'BREVO_API_KEY', '') or '').strip()
 
