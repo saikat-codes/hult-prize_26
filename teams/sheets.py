@@ -70,25 +70,31 @@ def _build_rows():
     return rows
 
 
-def sync_teams_to_sheet():
+def sync_teams_to_sheet(return_error=False):
     """Sync all teams and registered users to the configured Google Sheet."""
-    creds_raw = getattr(settings, 'GOOGLE_SHEETS_CREDENTIALS_JSON', '')
-    sheet_id = getattr(settings, 'GOOGLE_SHEET_ID', '')
+    creds_raw = (getattr(settings, 'GOOGLE_SHEETS_CREDENTIALS_JSON', '') or '').strip()
+    sheet_id = (getattr(settings, 'GOOGLE_SHEET_ID', '') or '').strip()
     if not creds_raw or not sheet_id:
-        return False
+        missing = []
+        if not creds_raw:
+            missing.append('GOOGLE_SHEETS_CREDENTIALS_JSON')
+        if not sheet_id:
+            missing.append('GOOGLE_SHEET_ID')
+        msg = f'Missing env var(s): {", ".join(missing)}'
+        return (False, msg) if return_error else False
 
     try:
-        creds_info = json.loads(creds_raw)
+        creds_info = json.loads(creds_raw, strict=False)
         credentials = Credentials.from_service_account_info(creds_info, scopes=SCOPES)
         client = gspread.authorize(credentials)
         worksheet = client.open_by_key(sheet_id).sheet1
         rows = _build_rows()
         worksheet.clear()
         worksheet.update('A1', rows, value_input_option='USER_ENTERED')
-        return True
+        return (True, None) if return_error else True
     except Exception as exc:
         logger.warning('Google Sheets sync failed: %s', exc)
-        return False
+        return (False, str(exc)) if return_error else False
 
 
 def sync_teams_async():

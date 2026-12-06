@@ -462,11 +462,11 @@ def syncSheets(request):
     if not request.user.is_staff and not request.user.is_superuser:
         messages.error(request, "You don't have permission to access this page.")
         return redirect('/')
-    ok = sync_teams_to_sheet()
+    ok, err = sync_teams_to_sheet(return_error=True)
     if ok:
         return HttpResponse('Google Sheet synced successfully.')
     return HttpResponse(
-        'Google Sheet sync skipped or failed. Check GOOGLE_SHEETS_CREDENTIALS_JSON and GOOGLE_SHEET_ID.',
+        f'Google Sheet sync failed: {err}',
         status=500,
     )
 
