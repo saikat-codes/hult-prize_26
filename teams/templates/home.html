@@ -136,13 +136,12 @@ Durgapur{% endblock title %} {% block css %}
   }
 
   .hero-logo {
-    width: min(520px, 92vw);
+    width: min(460px, 86vw);
     height: auto;
-    margin-bottom: 24px;
+    margin-bottom: 28px;
     border: none;
     box-shadow: none;
-    -webkit-mask-image: radial-gradient(ellipse 72% 68% at center, #000 38%, rgba(0, 0, 0, 0.65) 62%, transparent 92%);
-    mask-image: radial-gradient(ellipse 72% 68% at center, #000 38%, rgba(0, 0, 0, 0.65) 62%, transparent 92%);
+    filter: drop-shadow(0 12px 32px rgba(236, 0, 140, 0.25));
     animation: fadeIn 1.5s ease-out;
   }
 
@@ -1551,7 +1550,7 @@ Durgapur{% endblock title %} {% block css %}
 
     <div class="hero-content">
       <img
-        src="{% static 'assets/hultnitd2027.jpg' %}"
+        src="{% static 'assets/hult-hero-logo-2027.png' %}"
         alt="EF Hult Prize NIT Durgapur"
         class="hero-logo"
       />
